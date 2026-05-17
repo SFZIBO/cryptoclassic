@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Vigenère Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">🔑</div>
+        <div>
+            <div class="page-header-title">Vigenère Cipher</div>
+            <div class="page-header-subtitle">Substitusi Polialfabetik · Blaise de Vigenère (1586)</div>
+            <div class="page-header-formula">Enkripsi: Ci = (Pi + Ki) mod 26 &nbsp;|&nbsp; Dekripsi: Pi = (Ci - Ki + 26) mod 26</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks di sini..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kata Kunci (Key)</label>
+                <input type="text" class="form-input" id="keyInput" placeholder="Contoh: SECRET" value="KEY">
+                <div class="form-hint">Hanya huruf alphabet. Key akan diulang sesuai panjang teks.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+function process() {
+    submitCipher('/api/vigenere',
+        () => ({
+            text: document.getElementById('inputText').value,
+            key: document.getElementById('keyInput').value,
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+</script>
+{% endblock %}

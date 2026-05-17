@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Affine Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">📐</div>
+        <div>
+            <div class="page-header-title">Affine Cipher</div>
+            <div class="page-header-subtitle">Substitusi Matematis · Kombinasi Caesar dan Multiplicative Cipher</div>
+            <div class="page-header-formula">Enkripsi: E(x) = (ax + b) mod 26 &nbsp;|&nbsp; Dekripsi: D(x) = a⁻¹(x - b) mod 26</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks di sini..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Nilai a (multiplicative key)</label>
+                    <select class="form-select" id="aInput">
+                        <option value="1">1</option>
+                        <option value="3">3</option>
+                        <option value="5">5</option>
+                        <option value="7" selected>7</option>
+                        <option value="9">9</option>
+                        <option value="11">11</option>
+                        <option value="15">15</option>
+                        <option value="17">17</option>
+                        <option value="19">19</option>
+                        <option value="21">21</option>
+                        <option value="23">23</option>
+                        <option value="25">25</option>
+                    </select>
+                    <div class="form-hint">harus relatif prima dengan 26: gcd(a,26)=1</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nilai b (additive key)</label>
+                    <input type="number" class="form-input" id="bInput" value="3" min="0" max="25">
+                    <div class="form-hint">Nilai 0-25 (mirip Caesar shift)</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+function process() {
+    submitCipher('/api/affine',
+        () => ({
+            text: document.getElementById('inputText').value,
+            a: document.getElementById('aInput').value,
+            b: document.getElementById('bInput').value,
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+</script>
+{% endblock %}

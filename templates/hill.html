@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Hill Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">📊</div>
+        <div>
+            <div class="page-header-title">Hill Cipher</div>
+            <div class="page-header-subtitle">Kriptografi Berbasis Matriks · Lester S. Hill (1929)</div>
+            <div class="page-header-formula">Enkripsi: C = K·P (mod 26) &nbsp;|&nbsp; Dekripsi: P = K⁻¹·C (mod 26)</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks (hanya huruf, spasi diabaikan)..."></textarea>
+                <div class="form-hint">Hanya huruf yang diproses. Non-huruf dan spasi diabaikan. Padding 'X' ditambahkan jika perlu.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ukuran Matriks Kunci</label>
+                <div class="size-selector">
+                    <button class="size-btn active" id="btn2x2" onclick="setMatrixSize(2)">2×2</button>
+                    <button class="size-btn" id="btn3x3" onclick="setMatrixSize(3)">3×3</button>
+                </div>
+                <label class="form-label">Matriks Kunci (K)</label>
+                <div id="matrixInputContainer"></div>
+                <div class="form-hint">Syarat: det(K) mod 26 ≠ 0 dan gcd(det(K), 26) = 1</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Preset Matriks Valid</label>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                    <button class="btn-preset" onclick="loadPreset('2x2_a')">2×2 Preset A</button>
+                    <button class="btn-preset" onclick="loadPreset('2x2_b')">2×2 Preset B</button>
+                    <button class="btn-preset" onclick="loadPreset('3x3_a')">3×3 Preset A</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+let matrixSize = 2;
+
+const presets = {
+    '2x2_a': [[3,3],[2,5]],
+    '2x2_b': [[6,24],[1,13]],
+    '3x3_a': [[6,24,1],[13,16,10],[20,17,15]]
+};
+
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+
+function setMatrixSize(n) {
+    matrixSize = n;
+    document.getElementById('btn2x2').classList.toggle('active', n === 2);
+    document.getElementById('btn3x3').classList.toggle('active', n === 3);
+    buildMatrixInput(n);
+}
+
+function buildMatrixInput(n, values) {
+    const container = document.getElementById('matrixInputContainer');
+    let html = `<div class="matrix-input-grid" style="display:grid;grid-template-columns:repeat(${n},60px);gap:4px;margin-bottom:0.5rem">`;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const val = values ? values[r][c] : (r === c ? 1 : 0);
+            html += `<input type="number" class="matrix-input-cell" id="m_${r}_${c}" value="${val}">`;
+        }
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function getMatrix() {
+    const mat = [];
+    for (let r = 0; r < matrixSize; r++) {
+        const row = [];
+        for (let c = 0; c < matrixSize; c++) {
+            row.push(parseInt(document.getElementById(`m_${r}_${c}`).value) || 0);
+        }
+        mat.push(row);
+    }
+    return mat;
+}
+
+function loadPreset(name) {
+    const p = presets[name];
+    if (!p) return;
+    const n = p.length;
+    matrixSize = n;
+    document.getElementById('btn2x2').classList.toggle('active', n === 2);
+    document.getElementById('btn3x3').classList.toggle('active', n === 3);
+    buildMatrixInput(n, p);
+}
+
+function process() {
+    submitCipher('/api/hill',
+        () => ({
+            text: document.getElementById('inputText').value,
+            matrix: getMatrix(),
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+
+// CSS for preset buttons
+const style = document.createElement('style');
+style.textContent = `.btn-preset { padding:0.4rem 0.8rem; border:1px solid var(--border); border-radius:6px; background:var(--bg3); color:var(--text2); font-size:0.8rem; cursor:pointer; font-family:'Syne',sans-serif; font-weight:600; transition:all 0.2s; } .btn-preset:hover { border-color:var(--accent); color:var(--accent2); }`;
+document.head.appendChild(style);
+
+// Init
+buildMatrixInput(2);
+</script>
+{% endblock %}
