@@ -1,21 +1,21 @@
-# 🔐 CryptoClassic — Simulasi Kriptografi Klasik
+# CryptoClassic — Simulasi Kriptografi Klasik
 
 > Aplikasi web edukatif untuk mempelajari algoritma kriptografi klasik secara interaktif dan transparan.
 
-## 🌐 Demo Live
-[https://kripto-namaMahasiswa.my.id](https://kripto-namaMahasiswa.my.id)
+## Demo Live
+[https://kripto-namaMahasiswa.my.id](https://www.cryptograph.my.id/)
 
-## 📋 Deskripsi
+## Deskripsi
 CryptoClassic adalah aplikasi web berbasis Flask yang mensimulasikan **5 algoritma kriptografi klasik** dengan tampilan langkah-langkah perhitungan yang detail, edukatif, dan transparan.
 
-## ✨ Fitur
-- 🏛️ **Caesar Cipher** — Enkripsi/Dekripsi dengan shift key (1-25)
-- 🔑 **Vigenère Cipher** — Enkripsi/Dekripsi dengan kata kunci polialfabetik
-- 📐 **Affine Cipher** — Enkripsi/Dekripsi dengan kunci (a, b) dan invers modular
-- 📊 **Hill Cipher** — Enkripsi/Dekripsi dengan matriks 2×2 atau 3×3
-- 🎯 **Playfair Cipher** — Enkripsi/Dekripsi dengan tabel 5×5
+## Fitur
+- **Caesar Cipher** — Enkripsi/Dekripsi dengan shift key (1-25)
+- **Vigenère Cipher** — Enkripsi/Dekripsi dengan kata kunci polialfabetik
+- **Affine Cipher** — Enkripsi/Dekripsi dengan kunci (a, b) dan invers modular
+- **Hill Cipher** — Enkripsi/Dekripsi dengan matriks 2×2 atau 3×3
+- **Playfair Cipher** — Enkripsi/Dekripsi dengan tabel 5×5
 
-### 🎓 Fitur Edukatif
+### Fitur Edukatif
 - Tampilan langkah-langkah perhitungan **karakter per karakter**
 - Visualisasi **matriks** (Hill & Playfair)
 - Tampilan **rumus matematis**
@@ -28,7 +28,7 @@ CryptoClassic adalah aplikasi web berbasis Flask yang mensimulasikan **5 algorit
 - **Libraries**: NumPy (Hill Cipher matrix operations)
 - **Font**: Space Mono, Syne (Google Fonts)
 
-## 🚀 Cara Menjalankan
+## Cara Menjalankan
 
 ### Prasyarat
 - Python 3.10+
@@ -48,7 +48,7 @@ python app.py
 ```
 Buka browser: `http://localhost:5000`
 
-## 📁 Struktur Proyek
+## Struktur Proyek
 ```
 crypto_app/
 ├── app.py                  # Main Flask application
@@ -73,7 +73,7 @@ crypto_app/
     └── js/main.js          # Main JavaScript
 ```
 
-## 📐 Algoritma
+## Algoritma
 
 | Algoritma | Tipe | Kunci | Rumus |
 |-----------|------|-------|-------|
@@ -83,10 +83,10 @@ crypto_app/
 | Hill | Matriks | Matriks n×n | C = K·P mod 26 |
 | Playfair | Digram | Kata kunci | Tabel 5×5 |
 
-## 🎥 Video Demo
+## Video Demo
 [YouTube Demo Link](https://youtube.com/...)
 
-## 👤 Author
-**Nama Mahasiswa** — NIM Mahasiswa  
-Mata Kuliah: Keamanan Informasi / Kriptografi  
-Institusi: Universitas ...
+## Author
+**Reyhan Aditya Kusumah** — 301230017 
+Mata Kuliah: Kriptografi  
+Institusi: Universitas Bale Bandung
