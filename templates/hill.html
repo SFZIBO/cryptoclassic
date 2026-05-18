@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}Hill Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">📊</div>
+        <div>
+            <div class="page-header-title">Hill Cipher</div>
+            <div class="page-header-subtitle">Kriptografi Berbasis Matriks · Lester S. Hill (1929)</div>
+            <div class="page-header-formula">Enkripsi: C = K·P (mod 26) &nbsp;|&nbsp; Dekripsi: P = K⁻¹·C (mod 26)</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks (hanya huruf, spasi diabaikan)..."></textarea>
+                <div class="form-hint">Hanya huruf yang diproses. Non-huruf dan spasi diabaikan. Padding 'X' ditambahkan jika perlu.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Ukuran Matriks Kunci</label>
+                <div class="size-selector">
+                    <button class="size-btn active" id="btn2x2" onclick="setMatrixSize(2)">2×2</button>
+                    <button class="size-btn" id="btn3x3" onclick="setMatrixSize(3)">3×3</button>
+                </div>
+                <label class="form-label">Matriks Kunci (K)</label>
+                <div id="matrixInputContainer" style="overflow-x: auto; padding-bottom: 5px;"></div>
+                <div class="form-hint">Syarat: det(K) mod 26 ≠ 0 dan gcd(det(K), 26) = 1</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Preset Matriks Valid</label>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                    <button class="btn-preset" onclick="loadPreset('2x2_a')">2×2 A</button>
+                    <button class="btn-preset" onclick="loadPreset('2x2_b')">2×2 B</button>
+                    <button class="btn-preset" onclick="loadPreset('3x3_a')">3×3 A</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Explanation Section -->
+    <div class="card" style="grid-column: 1 / -1; margin-top: 1rem;">
+        <div class="card-header">📖 Penjelasan Sederhana Hill Cipher</div>
+        <div class="card-body docs-content">
+            <div class="docs-section">
+                <h3>Apa itu Hill Cipher?</h3>
+                <p>Bayangkan Hill Cipher seperti sebuah <strong>mesin pencampur pesan</strong>. Bedanya dengan pembungkus pesan biasa, Hill Cipher tidak membungkus huruf satu per satu, tapi langsung sepasang atau tiga huruf sekaligus. Ini seperti membuat bumbu rahasia: Anda mencampurkan beberapa huruf untuk menghasilkan rasa (kode) yang baru.</p>
+            </div>
+
+            <div class="docs-grid">
+                <div class="docs-section">
+                    <h4>1. Kunci Adalah "Resep Campuran"</h4>
+                    <p>Kunci Hill Cipher adalah kotak angka (matriks). Angka-angka di dalam kotak ini yang menentukan bagaimana huruf-huruf dicampur. Jika angkanya salah, pesan tidak akan bisa dibaca lagi (seperti masakan yang gagal).</p>
+                    <div class="info-block success">
+                        💡 <strong>Intinya:</strong> Kuncinya harus berupa kotak angka yang "ajaib" (bisa dihitung balik) agar pesan bisa dibuka kembali.
+                    </div>
+                </div>
+
+                <div class="docs-section">
+                    <h4>2. Cara Kerja (Enkripsi)</h4>
+                    <p>Bukan disulap, tapi dihitung:</p>
+                    <ul>
+                        <li>Huruf diubah jadi angka (A=0, B=1, ...).</li>
+                        <li>Kelompokkan huruf (misal 2 huruf: HI).</li>
+                        <li>Kalikan angka-angka huruf tadi dengan kotak angka kunci kita.</li>
+                        <li>Hasilnya adalah kode rahasia baru!</li>
+                    </ul>
+                </div>
+
+                <div class="docs-section">
+                    <h4>3. Membuka Pesan (Dekripsi)</h4>
+                    <p>Untuk membuka, kita butuh "kunci lawan" atau invers. Ini seperti memutar balik waktu: kita masukkan kode rahasia ke kotak angka yang sudah dibalik, dan <em>tadaa!</em> huruf aslinya muncul kembali.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>4. Contoh Nyata (2×2)</h4>
+                    <div class="info-block" style="background:var(--bg3); border-color:var(--border)">
+                        <strong>Matriks Kunci:</strong> [[3, 3], [2, 5]]<br>
+                        <strong>Pesan: <code>HI</code></strong> (H=7, I=8)
+                        <br><br>
+                        <strong>Enkripsi:</strong><br>
+                        • Atas: (3×7) + (3×8) = 45. 45 mod 26 = 19 (<strong>T</strong>)<br>
+                        • Bawah: (2×7) + (5×8) = 54. 54 mod 26 = 2 (<strong>C</strong>)<br>
+                        Hasil: <code>TC</code>
+                        <br><br>
+                        <strong>Dekripsi:</strong><br>
+                        (Butuh matriks invers: [[15, 17], [20, 9]])<br>
+                        • Atas: (15×19) + (17×2) = 319. 319 mod 26 = 7 (<strong>H</strong>)<br>
+                        • Bawah: (20×19) + (9×2) = 398. 398 mod 26 = 8 (<strong>I</strong>)<br>
+                        Hasil: <code>HI</code>
+                    </div>
+                </div>
+
+                <div class="docs-section">
+                    <h4>5. Kenapa Hill Cipher Hebat?</h4>
+                    <p>Karena dia mengacak sekelompok huruf sekaligus, orang yang mencoba menebak pesan akan kesulitan. Huruf "A" bisa berubah jadi "Z" di baris pertama, tapi di baris kedua dia bisa berubah jadi "B". Sangat membingungkan bagi mata awam!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+.docs-content { line-height: 1.6; }
+.docs-section { margin-bottom: 2rem; }
+.docs-section h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.4rem; }
+.docs-section h4 { color: var(--accent2); margin-bottom: 0.5rem; font-size: 1.1rem; }
+.docs-section p { color: var(--text2); margin-bottom: 0.75rem; font-size: 0.95rem; }
+.docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.docs-section ul { padding-left: 1.25rem; color: var(--text2); font-size: 0.9rem; }
+.docs-section li { margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+    .docs-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+</style>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+let matrixSize = 2;
+
+const presets = {
+    '2x2_a': [[3,3],[2,5]],
+    '2x2_b': [[6,24],[1,13]],
+    '3x3_a': [[6,24,1],[13,16,10],[20,17,15]]
+};
+
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+
+function setMatrixSize(n) {
+    matrixSize = n;
+    document.getElementById('btn2x2').classList.toggle('active', n === 2);
+    document.getElementById('btn3x3').classList.toggle('active', n === 3);
+    buildMatrixInput(n);
+}
+
+function buildMatrixInput(n, values) {
+    const container = document.getElementById('matrixInputContainer');
+    let html = `<div class="matrix-input-grid" style="display:grid;grid-template-columns:repeat(${n},60px);gap:4px;margin-bottom:0.5rem">`;
+    for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+            const val = values ? values[r][c] : (r === c ? 1 : 0);
+            html += `<input type="number" class="matrix-input-cell" id="m_${r}_${c}" value="${val}">`;
+        }
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function getMatrix() {
+    const mat = [];
+    for (let r = 0; r < matrixSize; r++) {
+        const row = [];
+        for (let c = 0; c < matrixSize; c++) {
+            row.push(parseInt(document.getElementById(`m_${r}_${c}`).value) || 0);
+        }
+        mat.push(row);
+    }
+    return mat;
+}
+
+function loadPreset(name) {
+    const p = presets[name];
+    if (!p) return;
+    const n = p.length;
+    matrixSize = n;
+    document.getElementById('btn2x2').classList.toggle('active', n === 2);
+    document.getElementById('btn3x3').classList.toggle('active', n === 3);
+    buildMatrixInput(n, p);
+}
+
+function process() {
+    submitCipher('/api/hill',
+        () => ({
+            text: document.getElementById('inputText').value,
+            matrix: getMatrix(),
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+
+// CSS for preset buttons
+const style = document.createElement('style');
+style.textContent = `.btn-preset { padding:0.4rem 0.8rem; border:1px solid var(--border); border-radius:6px; background:var(--bg3); color:var(--text2); font-size:0.8rem; cursor:pointer; font-family:'Syne',sans-serif; font-weight:600; transition:all 0.2s; } .btn-preset:hover { border-color:var(--accent); color:var(--accent2); }`;
+document.head.appendChild(style);
+
+// Init
+buildMatrixInput(2);
+</script>
+{% endblock %}

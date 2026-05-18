@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CryptoClassic — Simulasi Kriptografi Klasik{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="grid-bg"></div>
+
+    <nav class="navbar">
+        <a href="/" class="nav-logo">
+            <span class="logo-icon">⚙</span>
+            <span class="logo-text">Crypto<span class="accent">Classic</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="/caesar" class="nav-link {% if request.path == '/caesar' %}active{% endif %}">Caesar</a>
+            <a href="/vigenere" class="nav-link {% if request.path == '/vigenere' %}active{% endif %}">Vigenère</a>
+            <a href="/affine" class="nav-link {% if request.path == '/affine' %}active{% endif %}">Affine</a>
+            <a href="/hill" class="nav-link {% if request.path == '/hill' %}active{% endif %}">Hill</a>
+            <a href="/playfair" class="nav-link {% if request.path == '/playfair' %}active{% endif %}">Playfair</a>
+        </div>
+        <div class="nav-actions">
+            <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
+                <span class="theme-icon">🌙</span>
+            </button>
+            <button class="history-btn" onclick="toggleHistory()">
+                <span>📜</span> History
+            </button>
+        </div>
+        <button class="nav-mobile-toggle" onclick="toggleMobileNav()">☰</button>
+    </nav>
+
+    <div class="mobile-nav" id="mobileNav">
+        <a href="/caesar" class="mobile-nav-link">Caesar Cipher</a>
+        <a href="/vigenere" class="mobile-nav-link">Vigenère Cipher</a>
+        <a href="/affine" class="mobile-nav-link">Affine Cipher</a>
+        <a href="/hill" class="mobile-nav-link">Hill Cipher</a>
+        <a href="/playfair" class="mobile-nav-link">Playfair Cipher</a>
+    </div>
+
+    <!-- History Sidebar -->
+    <div class="history-overlay" id="historyOverlay" onclick="toggleHistory()"></div>
+    <div class="history-sidebar" id="historySidebar">
+        <div class="history-header">
+            <h3>📜 Riwayat</h3>
+            <div class="history-actions">
+                <button onclick="clearHistory()" class="btn-clear">Hapus</button>
+                <button onclick="toggleHistory()" class="btn-close">✕</button>
+            </div>
+        </div>
+        <div class="history-list" id="historyList">
+            <div class="history-empty">Belum ada riwayat</div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-inner">
+            <p>CryptoClassic — Simulasi Kriptografi Klasik Edukatif</p>
+            <p class="footer-sub">Caesar · Vigenère · Affine · Hill · Playfair</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

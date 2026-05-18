@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}CryptoClassic — Simulasi Kriptografi Klasik{% endblock %}
+{% block content %}
+<div class="hero">
+    <div class="hero-badge">🔐 Simulasi Edukatif</div>
+    <h1>Kriptografi <span>Klasik</span><br>Interaktif</h1>
+    <p>Pelajari cara kerja algoritma kriptografi klasik secara mendalam. Lihat setiap langkah enkripsi dan dekripsi secara transparan dan edukatif.</p>
+</div>
+
+<div class="algo-grid">
+    <a href="/caesar" class="algo-card">
+        <div class="algo-card-icon">🏛️</div>
+        <div class="algo-card-num">01 / SUBSTITUSI MONOALFABETIK</div>
+        <h3>Caesar Cipher</h3>
+        <p>Algoritma kriptografi tertua. Setiap huruf digeser sejumlah posisi tertentu dalam alfabet.</p>
+        <div class="algo-card-formula">E(x) = (x + k) mod 26</div>
+    </a>
+
+    <a href="/vigenere" class="algo-card">
+        <div class="algo-card-icon">🔑</div>
+        <div class="algo-card-num">02 / SUBSTITUSI POLIALFABETIK</div>
+        <h3>Vigenère Cipher</h3>
+        <p>Menggunakan kata kunci berulang untuk enkripsi yang lebih kuat dari Caesar Cipher.</p>
+        <div class="algo-card-formula">Ci = (Pi + Ki) mod 26</div>
+    </a>
+
+    <a href="/affine" class="algo-card">
+        <div class="algo-card-icon">📐</div>
+        <div class="algo-card-num">03 / SUBSTITUSI MATEMATIS</div>
+        <h3>Affine Cipher</h3>
+        <p>Menggabungkan operasi perkalian dan penjumlahan modular dengan dua kunci integer.</p>
+        <div class="algo-card-formula">E(x) = (ax + b) mod 26</div>
+    </a>
+
+    <a href="/hill" class="algo-card">
+        <div class="algo-card-icon">📊</div>
+        <div class="algo-card-num">04 / KRIPTOGRAFI MATRIKS</div>
+        <h3>Hill Cipher</h3>
+        <p>Menggunakan aljabar matriks untuk enkripsi blok huruf sekaligus. Kriptografi berbasis matriks pertama.</p>
+        <div class="algo-card-formula">C = K · P (mod 26)</div>
+    </a>
+
+    <a href="/playfair" class="algo-card">
+        <div class="algo-card-icon">🎯</div>
+        <div class="algo-card-num">05 / SUBSTITUSI DIGRAM</div>
+        <h3>Playfair Cipher</h3>
+        <p>Enkripsi pasangan huruf (digram) menggunakan tabel 5×5. Pertama kali digunakan dalam Perang Boer.</p>
+        <div class="algo-card-formula">5×5 Matrix Key Table</div>
+    </a>
+</div>
+
+<div style="text-align:center;padding:2rem;color:var(--text3);font-size:0.85rem;font-family:'Space Mono',monospace">
+    Klik salah satu algoritma di atas untuk mulai simulasi ↑
+</div>
+{% endblock %}

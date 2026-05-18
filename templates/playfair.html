@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Playfair Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">🎯</div>
+        <div>
+            <div class="page-header-title">Playfair Cipher</div>
+            <div class="page-header-subtitle">Substitusi Digram · Charles Wheatstone (1854), dipopulerkan Lord Playfair</div>
+            <div class="page-header-formula">Enkripsi pasangan huruf (digram) menggunakan tabel 5×5 berbasis kata kunci</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks..."></textarea>
+                <div class="form-hint">J akan diganti I. Spasi dan tanda baca diabaikan.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kata Kunci (Key)</label>
+                <input type="text" class="form-input" id="keyInput" placeholder="Contoh: MONARCHY" value="MONARCHY">
+                <div class="form-hint">Hanya huruf alphabet. J dianggap sama dengan I dalam Playfair.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Explanation Section -->
+    <div class="card" style="grid-column: 1 / -1; margin-top: 1rem;">
+        <div class="card-header">📖 Penjelasan Sederhana Playfair Cipher</div>
+        <div class="card-body docs-content">
+            <div class="docs-section">
+                <h3>Apa itu Playfair Cipher?</h3>
+                <p>Playfair Cipher adalah cara mengirim pesan rahasia dengan <strong>permainan koordinat dalam kotak</strong>. Bayangkan Anda dan teman Anda punya peta kotak yang sama, lalu Anda memberi tahu posisi huruf-hurufnya menggunakan aturan tertentu.</p>
+            </div>
+
+            <div class="docs-grid">
+                <div class="docs-section">
+                    <h4>1. Siapkan Kotak "Peta"</h4>
+                    <p>Pertama, kita buat kotak $5 \times 5$ yang diisi dengan kata kunci pilihan kita (misalnya: <code>MONARCHY</code>) dan sisa huruf alfabet. Karena kotaknya cuma muat 25 huruf, huruf <strong>I dan J</strong> dianggap satu tim atau menempati sel yang sama.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>2. Bagi Pesan Jadi Pasangan</h4>
+                    <p>Playfair tidak suka huruf sendirian. Pesan <code>HELLO</code> dibagi jadi <code>HE LL O</code>. Jika ada huruf kembar (seperti <code>LL</code>), kita selipkan huruf <code>X</code> di antaranya jadi <code>LX</code>. Jika terakhirnya sisa satu, kita beri teman <code>X</code> juga.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>3. Ikuti Aturan Main</h4>
+                    <p>Cari posisi pasangan huruf di dalam kotak tadi:</p>
+                    <ul>
+                        <li><strong>Satu Baris?</strong> Geser ke kanan satu langkah.</li>
+                        <li><strong>Satu Kolom?</strong> Geser ke bawah satu langkah.</li>
+                        <li><strong>Membentuk Kotak/Persegi?</strong> Temukan sudut seberangnya yang masih sebaris.</li>
+                    </ul>
+                </div>
+
+                <div class="docs-section">
+                    <h4>4. Contoh Nyata</h4>
+                    <div class="info-block" style="background:var(--bg3); border-color:var(--border)">
+                        <strong>Kunci: <code>MONARCHY</code></strong><br>
+                        <strong>Pesan: <code>HI</code></strong>
+                        <br><br>
+                        <strong>Enkripsi:</strong><br>
+                        1. Cari huruf H dan I di kotak (lihat contoh langkah di atas).<br>
+                        2. H dan I membentuk persegi.<br>
+                        3. Ambil sudut seberangnya: H sebaris dengan <strong>B</strong>, I sebaris dengan <strong>M</strong>.<br>
+                        Hasil: <code>BM</code>
+                        <br><br>
+                        <strong>Dekripsi:</strong><br>
+                        1. Cari huruf B dan M di kotak.<br>
+                        2. B dan M membentuk persegi.<br>
+                        3. Ambil sudut seberangnya: B sebaris dengan <strong>H</strong>, M sebaris dengan <strong>I</strong>.<br>
+                        Hasil: <code>HI</code>
+                    </div>
+                </div>
+
+                <div class="docs-section">
+                    <h4>5. Mengapa Playfair Seru?</h4>
+                    <p>Karena Playfair menggunakan pasangan huruf, ia jauh lebih aman daripada kode rahasia biasa. Orang yang mengintip tidak bisa cuma menebak satu huruf, dia harus menebak kombinasi pasangan hurufnya!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<style>
+.docs-content { line-height: 1.6; }
+.docs-section { margin-bottom: 2rem; }
+.docs-section h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.4rem; }
+.docs-section h4 { color: var(--accent2); margin-bottom: 0.5rem; font-size: 1.1rem; }
+.docs-section p { color: var(--text2); margin-bottom: 0.75rem; font-size: 0.95rem; }
+.docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.docs-section ul { padding-left: 1.25rem; color: var(--text2); font-size: 0.9rem; }
+.docs-section li { margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+    .docs-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+</style>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+function process() {
+    submitCipher('/api/playfair',
+        () => ({
+            text: document.getElementById('inputText').value,
+            key: document.getElementById('keyInput').value,
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+</script>
+{% endblock %}

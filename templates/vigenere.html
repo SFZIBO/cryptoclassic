@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Vigenère Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">🔑</div>
+        <div>
+            <div class="page-header-title">Vigenère Cipher</div>
+            <div class="page-header-subtitle">Substitusi Polialfabetik · Blaise de Vigenère (1586)</div>
+            <div class="page-header-formula">Enkripsi: Ci = (Pi + Ki) mod 26 &nbsp;|&nbsp; Dekripsi: Pi = (Ci - Ki + 26) mod 26</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks di sini..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Kata Kunci (Key)</label>
+                <input type="text" class="form-input" id="keyInput" placeholder="Contoh: SECRET" value="KEY">
+                <div class="form-hint">Hanya huruf alphabet. Key akan diulang sesuai panjang teks.</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Explanation Section -->
+    <div class="card" style="grid-column: 1 / -1; margin-top: 1rem;">
+        <div class="card-header">📖 Penjelasan Sederhana Vigenère Cipher</div>
+        <div class="card-body docs-content">
+            <div class="docs-section">
+                <h3>Apa itu Vigenère Cipher?</h3>
+                <p>Vigenère Cipher adalah versi lebih canggih dari Caesar Cipher. Jika Caesar cuma menggeser alfabet dengan satu angka yang sama, Vigenère <strong>mengganti-ganti jumlah geserannya</strong> di setiap huruf menggunakan sebuah kata kunci.</p>
+            </div>
+
+            <div class="docs-grid">
+                <div class="docs-section">
+                    <h4>1. Kunci Adalah Sebuah Kata</h4>
+                    <p>Bukan cuma satu angka, kuncinya adalah kata (misal: <code>BUKU</code>). Huruf pertama pesan akan digeser sesuai huruf <code>B</code>, huruf kedua digeser sesuai huruf <code>U</code>, dan seterusnya.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>2. Cara Kerja (Enkripsi)</h4>
+                    <p>Pesan Anda akan "bertemu" dengan kata kunci yang diulang-ulang. Perpaduan posisi huruf pesan dan huruf kunci akan menghasilkan alfabet yang baru. Ini seperti menggunakan 26 jenis Caesar Cipher yang berbeda untuk satu pesan!</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>3. Membuka Pesan (Dekripsi)</h4>
+                    <p>Asalkan tahu kata kuncinya, Anda tinggal menghitung mundur setiap huruf sesuai posisi huruf pada kunci. Tanpa kata kunci yang benar, pesan akan terlihat seperti coretan acak yang tidak masuk akal.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>4. Contoh Nyata</h4>
+                    <div class="info-block" style="background:var(--bg3); border-color:var(--border)">
+                        <strong>Kunci: <code>KEY</code></strong> (K=10, E=4, Y=24)<br>
+                        <strong>Pesan: <code>HI</code></strong> (H=7, I=8)
+                        <br><br>
+                        <strong>Enkripsi:</strong><br>
+                        • H (7) + K (10) = 17 → <strong>R</strong><br>
+                        • I (8) + E (4) = 12 → <strong>M</strong><br>
+                        Hasil: <code>RM</code>
+                        <br><br>
+                        <strong>Dekripsi:</strong><br>
+                        • R (17) - K (10) = 7 → <strong>H</strong><br>
+                        • M (12) - E (4) = 8 → <strong>I</strong><br>
+                        Hasil: <code>HI</code>
+                    </div>
+                </div>
+
+                <div class="docs-section">
+                    <h4>5. Kenapa Vigenère Spesial?</h4>
+                    <p>Dulu, cara ini disebut <em>le chiffre indéchiffrable</em> (kode yang tak terpecahkan) karena sangat sulit ditembus hanya dengan menebak frekuensi huruf. Huruf <code>A</code> di satu tempat bisa jadi <code>X</code>, tapi di tempat lain bisa jadi <code>M</code>.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+.docs-content { line-height: 1.6; }
+.docs-section { margin-bottom: 2rem; }
+.docs-section h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.4rem; }
+.docs-section h4 { color: var(--accent2); margin-bottom: 0.5rem; font-size: 1.1rem; }
+.docs-section p { color: var(--text2); margin-bottom: 0.75rem; font-size: 0.95rem; }
+.docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.docs-section ul { padding-left: 1.25rem; color: var(--text2); font-size: 0.9rem; }
+.docs-section li { margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+    .docs-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+</style>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+function process() {
+    submitCipher('/api/vigenere',
+        () => ({
+            text: document.getElementById('inputText').value,
+            key: document.getElementById('keyInput').value,
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+</script>
+{% endblock %}

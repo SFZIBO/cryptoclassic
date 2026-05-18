@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}Caesar Cipher — CryptoClassic{% endblock %}
+{% block content %}
+<div class="cipher-page">
+    <div class="page-header">
+        <div class="page-header-icon">🏛️</div>
+        <div>
+            <div class="page-header-title">Caesar Cipher</div>
+            <div class="page-header-subtitle">Substitusi Monoalfabetik · Kriptografi Klasik Tertua (Julius Caesar, 100 SM)</div>
+            <div class="page-header-formula">E(x) = (x + k) mod 26 &nbsp;|&nbsp; D(x) = (x - k + 26) mod 26</div>
+        </div>
+    </div>
+
+    <!-- Input Panel -->
+    <div class="card">
+        <div class="card-header">⚙️ Parameter Enkripsi/Dekripsi</div>
+        <div class="card-body">
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnEncrypt" onclick="setMode('encrypt')">🔒 Enkripsi</button>
+                <button class="mode-btn" id="btnDecrypt" onclick="setMode('decrypt')">🔓 Dekripsi</button>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Teks Input</label>
+                <textarea class="form-textarea" id="inputText" placeholder="Masukkan teks di sini..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Shift Key (k)</label>
+                <input type="number" class="form-input" id="keyInput" value="3" min="1" max="25">
+                <div class="form-hint">Nilai antara 1-25. Contoh: k=3 → A jadi D, B jadi E, ...</div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Hasil</label>
+                <div class="result-box" id="resultBox">
+                    <span class="result-placeholder">Hasil akan muncul di sini...</span>
+                </div>
+            </div>
+
+            <div class="error-box" id="errorBox"></div>
+
+            <button class="btn-submit" id="btnSubmit" onclick="process()">🔐 Proses</button>
+        </div>
+    </div>
+
+    <!-- Steps Panel -->
+    <div class="steps-panel" id="stepsPanel">
+        <div class="card" style="border-style:dashed;opacity:0.5">
+            <div class="card-body" style="text-align:center;color:var(--text3);padding:3rem">
+                📊 Langkah-langkah perhitungan akan ditampilkan di sini
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Explanation Section -->
+    <div class="card" style="grid-column: 1 / -1; margin-top: 1rem;">
+        <div class="card-header">📖 Penjelasan Sederhana Caesar Cipher</div>
+        <div class="card-body docs-content">
+            <div class="docs-section">
+                <h3>Apa itu Caesar Cipher?</h3>
+                <p>Caesar Cipher adalah cara mengirim pesan rahasia yang paling tua dan paling simpel. Bayangkan Anda menulis alfabet di atas sebuah penggaris, lalu Anda <strong>menggeser</strong> alfabet tersebut beberapa langkah ke samping.</p>
+            </div>
+
+            <div class="docs-grid">
+                <div class="docs-section">
+                    <h4>1. Kunci Adalah "Langkah Geser"</h4>
+                    <p>Kuncinya cuma satu angka. Jika kuncinya <code>3</code>, berarti huruf <code>A</code> digeser 3 langkah menjadi <code>D</code>. Huruf <code>B</code> menjadi <code>E</code>, dan seterusnya.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>2. Cara Kerja (Enkripsi)</h4>
+                    <p>Cukup geser setiap huruf di pesan Anda ke kanan sebanyak kunci yang disepakati. Sangat mudah dilakukan bahkan hanya dengan coretan kertas.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>3. Membuka Pesan (Dekripsi)</h4>
+                    <p>Untuk membaca kembali, tinggal balikkan langkahnya. Jika tadi digeser ke kanan 3 kali, sekarang kita geser balik ke kiri 3 kali. Pesan aslinya akan muncul lagi.</p>
+                </div>
+
+                <div class="docs-section">
+                    <h4>4. Contoh Nyata</h4>
+                    <div class="info-block" style="background:var(--bg3); border-color:var(--border)">
+                        <strong>Enkripsi (Pesan: <code>CAT</code>, Kunci: <code>3</code>)</strong><br>
+                        • C digeser 3 langkah ke kanan (D, E, F) → <strong>F</strong><br>
+                        • A digeser 3 langkah ke kanan (B, C, D) → <strong>D</strong><br>
+                        • T digeser 3 langkah ke kanan (U, V, W) → <strong>W</strong><br>
+                        Hasil: <code>FDW</code>
+                        <br><br>
+                        <strong>Dekripsi (Pesan: <code>FDW</code>, Kunci: <code>3</code>)</strong><br>
+                        • F digeser 3 langkah ke kiri (E, D, C) → <strong>C</strong><br>
+                        • D digeser 3 langkah ke kiri (C, B, A) → <strong>A</strong><br>
+                        • W digeser 3 langkah ke kiri (V, U, T) → <strong>T</strong><br>
+                        Hasil: <code>CAT</code>
+                    </div>
+                </div>
+
+                <div class="docs-section">
+                    <h4>5. Kenapa Namanya Caesar?</h4>
+                    <p>Karena kabarnya Julius Caesar, pemimpin Romawi kuno, menggunakan cara ini untuk mengirim instruksi perang agar tidak diketahui musuh jika suratnya dicuri.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<style>
+.docs-content { line-height: 1.6; }
+.docs-section { margin-bottom: 2rem; }
+.docs-section h3 { color: var(--accent); margin-bottom: 0.75rem; font-size: 1.4rem; }
+.docs-section h4 { color: var(--accent2); margin-bottom: 0.5rem; font-size: 1.1rem; }
+.docs-section p { color: var(--text2); margin-bottom: 0.75rem; font-size: 0.95rem; }
+.docs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+.docs-section ul { padding-left: 1.25rem; color: var(--text2); font-size: 0.9rem; }
+.docs-section li { margin-bottom: 0.4rem; }
+@media (max-width: 600px) {
+    .docs-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+}
+</style>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentMode = 'encrypt';
+function setMode(mode) {
+    currentMode = mode;
+    document.getElementById('btnEncrypt').classList.toggle('active', mode === 'encrypt');
+    document.getElementById('btnDecrypt').classList.toggle('active', mode === 'decrypt');
+}
+
+function process() {
+    submitCipher(
+        '/api/caesar',
+        () => ({
+            text: document.getElementById('inputText').value,
+            key: document.getElementById('keyInput').value,
+            mode: currentMode
+        }),
+        document.getElementById('resultBox'),
+        document.getElementById('stepsPanel'),
+        document.getElementById('errorBox'),
+        document.getElementById('btnSubmit')
+    );
+}
+</script>
+{% endblock %}
