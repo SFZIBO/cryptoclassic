@@ -22,7 +22,7 @@ CryptoClassic adalah aplikasi web berbasis Flask yang mensimulasikan **5 algorit
 - **Riwayat** operasi enkripsi/dekripsi
 - Mode **Dark/Light** yang dapat diubah
 
-## 🛠️ Teknologi
+## Teknologi
 - **Backend**: Python 3.10+, Flask
 - **Frontend**: HTML5, CSS3, JavaScript (Vanilla)
 - **Libraries**: NumPy (Hill Cipher matrix operations)
