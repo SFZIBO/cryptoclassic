@@ -25,6 +25,7 @@
     --matrix-bg: #0f0f1a;
     --table-head-bg: #1e1e3a;
     --code-bg: #0a0a14;
+    --shimmer: linear-gradient(90deg, transparent, rgba(124,106,247,0.1), transparent);
 }
 
 [data-theme="light"] {
@@ -155,16 +156,32 @@ body {
 }
 .history-btn:hover { border-color: var(--accent); color: var(--text); }
 
+.history-mobile-btn {
+    background: var(--accent3);
+    color: var(--accent2);
+    border: none;
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .desktop-only { display: none !important; }
+}
+@media (min-width: 901px) {
+    .mobile-only { display: none !important; }
+}
 .nav-mobile-toggle {
     display: none;
     background: none;
-    border: 1px solid var(--border);
+    border: none;
     color: var(--text);
-    border-radius: 6px;
-    padding: 0.4rem 0.7rem;
     cursor: pointer;
     font-size: 1.1rem;
     margin-left: auto;
+}
+@media (max-width: 900px) {
+    .nav-mobile-toggle { display: block; }
 }
 
 .mobile-nav {
@@ -200,18 +217,27 @@ body {
 
 .history-sidebar {
     position: fixed;
-    right: -400px;
+    right: -440px;
     top: 0;
     height: 100vh;
     width: 360px;
     background: var(--bg2);
     border-left: 1px solid var(--border);
     z-index: 201;
-    transition: right 0.3s ease;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     flex-direction: column;
+    box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
-.history-sidebar.open { right: 0; }
+.history-sidebar.open {
+    right: 0;
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+}
 
 .history-header {
     padding: 1.25rem;
@@ -558,8 +584,60 @@ body {
     animation: stepIn 0.3s ease forwards;
 }
 @keyframes stepIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to { opacity: 1; transform: translateY(0); }
+    from { opacity: 0; transform: translateY(20px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.step-card {
+    background: var(--step-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    opacity: 0;
+    transition: all 0.4s ease;
+}
+
+.step-card.visible {
+    animation: stepIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Sticky card for Playfair Matrix */
+@media (min-width: 901px) {
+    .sticky-card {
+        position: sticky;
+        top: 80px;
+        z-index: 100;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+}
+
+.calculating-shimmer {
+    position: relative;
+    overflow: hidden;
+}
+
+.calculating-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--shimmer);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+}
+
+.result-box.new-result {
+    animation: resultPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes resultPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); border-color: var(--green); box-shadow: 0 0 20px rgba(74, 222, 128, 0.3); }
+    100% { transform: scale(1); }
 }
 .step-card-header {
     padding: 0.75rem 1rem;
@@ -589,6 +667,20 @@ body {
 }
 .formula-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
 
+/* Rules List */
+.rules-list {
+    padding-left: 1.25rem;
+    color: var(--text2);
+    font-size: 0.9rem;
+    line-height: 1.6;
+}
+.rules-list li {
+    margin-bottom: 0.5rem;
+}
+.rules-list li::marker {
+    color: var(--accent);
+}
+
 /* ── Process Table ── */
 .process-table {
     width: 100%;
@@ -613,7 +705,9 @@ body {
     color: var(--text);
     vertical-align: middle;
 }
-.process-table tr:hover td { background: var(--bg3); }
+.process-table tr { transition: all 0.2s; }
+.process-table tr:hover td { background: var(--bg3); color: var(--accent2); }
+.process-table tr.active td { background: var(--accent3); color: white; }
 .cell-char {
     font-weight: 700;
     color: var(--cyan);
@@ -627,6 +721,51 @@ body {
 }
 .cell-key { color: var(--accent2); }
 .cell-skip { color: var(--text3); font-style: italic; }
+
+/* ── Vigenère Recta ── */
+.recta-container {
+    overflow-x: auto;
+    max-height: 400px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg2);
+    position: relative;
+}
+.recta-table {
+    border-collapse: collapse;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    width: 100%;
+}
+.recta-table th, .recta-table td {
+    width: 24px;
+    height: 24px;
+    text-align: center;
+    border: 1px solid var(--border);
+    padding: 0;
+}
+.recta-table th {
+    background: var(--table-head-bg);
+    color: var(--accent2);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+}
+.recta-table th:first-child {
+    left: 0;
+    z-index: 3;
+}
+.recta-table td:first-child {
+    background: var(--table-head-bg);
+    color: var(--accent2);
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    font-weight: 700;
+}
+.recta-table tr:hover td { background: rgba(124,106,247,0.1); }
+.recta-table td.highlight-col { background: rgba(124,106,247,0.15); }
+.recta-table td.highlight-active { background: var(--accent) !important; color: white !important; font-weight: 700; box-shadow: inset 0 0 8px rgba(0,0,0,0.5); }
 
 /* ── Matrix Display ── */
 .matrix-container {
@@ -706,8 +845,11 @@ body {
     transition: all 0.2s;
 }
 .playfair-cell.key-letter { background: var(--accent3); color: var(--accent2); border-color: var(--accent); }
-.playfair-cell.highlight-a { background: rgba(74,222,128,0.2); border-color: var(--green); color: var(--green); }
-.playfair-cell.highlight-b { background: rgba(251,191,36,0.2); border-color: var(--yellow); color: var(--yellow); }
+.playfair-cell.highlight-a { background: var(--green) !important; border-color: var(--green); color: var(--bg) !important; font-weight: 800; transform: scale(1.1); z-index: 5; box-shadow: 0 0 15px var(--green); }
+.playfair-cell.highlight-b { background: var(--yellow) !important; border-color: var(--yellow); color: var(--bg) !important; font-weight: 800; transform: scale(1.1); z-index: 5; box-shadow: 0 0 15px var(--yellow); }
+.playfair-cell.highlight-rect { background: rgba(103,232,249,0.2); border-color: var(--cyan); border-style: dashed; }
+.playfair-cell.highlight-row { background: rgba(124,106,247,0.1); }
+.playfair-cell.highlight-col { background: rgba(124,106,247,0.1); }
 
 /* ── Pair Steps ── */
 .pair-steps { display: flex; flex-direction: column; gap: 0.75rem; }

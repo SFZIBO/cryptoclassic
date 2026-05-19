@@ -30,7 +30,7 @@
             <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Dark/Light Mode">
                 <span class="theme-icon">🌙</span>
             </button>
-            <button class="history-btn" onclick="toggleHistory()">
+            <button class="history-btn desktop-only" onclick="toggleHistory()">
                 <span>📜</span> History
             </button>
         </div>
@@ -43,6 +43,7 @@
         <a href="/affine" class="mobile-nav-link">Affine Cipher</a>
         <a href="/hill" class="mobile-nav-link">Hill Cipher</a>
         <a href="/playfair" class="mobile-nav-link">Playfair Cipher</a>
+        <button class="mobile-nav-link history-mobile-btn" onclick="toggleHistory(); toggleMobileNav();">📜 History</button>
     </div>
 
     <!-- History Sidebar -->
@@ -66,8 +67,8 @@
 
     <footer class="footer">
         <div class="footer-inner">
-            <p>CryptoClassic — Simulasi Kriptografi Klasik Edukatif</p>
-            <p class="footer-sub">Caesar · Vigenère · Affine · Hill · Playfair</p>
+            <p>© 2026 Reyhan Aditya K - 301230017 - Teknik Informatika Universitas Bale Bandung</p>
+            <p class="footer-sub">CryptoClassic — Simulasi Kriptografi Klasik Edukatif</p>
         </div>
     </footer>
 

@@ -9,6 +9,11 @@ class VigenereCipher:
             'content': 'Ci = (Pi + Ki) mod 26',
             'description': f'Pi = nilai numerik plaintext, Ki = nilai numerik key "{key}", berulang sesuai panjang teks'
         })
+        steps.append({
+            'type': 'vigenere_recta',
+            'title': 'Tabula Recta (Vigenère Table)',
+            'content': 'Tabel pergeseran alfabet untuk setiap kunci A-Z.'
+        })
         key_stream = []
         ki = 0
         for char in text:
@@ -67,6 +72,11 @@ class VigenereCipher:
             'title': 'Rumus Dekripsi Vigenère',
             'content': 'Pi = (Ci - Ki + 26) mod 26',
             'description': f'Ci = nilai numerik ciphertext, Ki = nilai numerik key "{key}"'
+        })
+        steps.append({
+            'type': 'vigenere_recta',
+            'title': 'Tabula Recta (Vigenère Table)',
+            'content': 'Tabel pergeseran alfabet untuk setiap kunci A-Z.'
         })
         key_stream = []
         ki = 0

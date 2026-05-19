@@ -66,16 +66,37 @@ function truncate(str, n) {
     return str.length > n ? str.substring(0, n) + '...' : str;
 }
 
-// Step renderer
-function renderSteps(steps, container) {
+// Step renderer with sequential animation
+async function renderSteps(steps, container) {
     container.innerHTML = '';
-    steps.forEach((step, idx) => {
+    
+    // Add a ghost/skeleton state if needed
+    for (let i = 0; i < steps.length; i++) {
+        const step = steps[i];
         const card = document.createElement('div');
-        card.className = 'step-card';
-        card.style.animationDelay = (idx * 0.05) + 's';
-        card.innerHTML = buildStepHTML(step, idx);
+        card.className = 'step-card' + (step.type === 'playfair_matrix' ? ' sticky-card' : '');
+        card.innerHTML = `
+            <div class="step-card-header">⏳ Menghitung Langkah ${i + 1}...</div>
+            <div class="step-card-body calculating-shimmer" style="height: 100px"></div>
+        `;
         container.appendChild(card);
-    });
+        
+        // Wait a bit for the "calculating" feel
+        await new Promise(r => setTimeout(r, 400 + Math.random() * 400));
+        
+        card.innerHTML = buildStepHTML(step, i);
+        card.classList.add('visible');
+        
+        // Scroll into view smoothly if not personal computer (mobile friendly)
+        if (window.innerWidth < 768) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        
+        // If it contains MathJax, re-render
+        if (window.MathJax) {
+            MathJax.typesetPromise([card]);
+        }
+    }
 }
 
 function buildStepHTML(step, idx) {
@@ -84,10 +105,14 @@ function buildStepHTML(step, idx) {
     let bodyHTML = '';
 
     if (step.type === 'formula') {
-        bodyHTML = `
-            <div class="formula-block">${step.content}</div>
-            <div class="formula-desc">${step.description}</div>
-        `;
+        if (step.rules) {
+            bodyHTML = `<ul class="rules-list">${step.rules.map(r => `<li>${r}</li>`).join('')}</ul>`;
+        } else {
+            bodyHTML = `
+                <div class="formula-block">${step.content}</div>
+                <div class="formula-desc">${step.description}</div>
+            `;
+        }
     } else if (step.type === 'table' || step.type === 'affine_table') {
         bodyHTML = buildCharTable(step.char_steps, ['Karakter', 'Numerik', 'Formula', 'Hasil']);
     } else if (step.type === 'vigenere_table') {
@@ -130,6 +155,8 @@ function buildStepHTML(step, idx) {
         `;
     } else if (step.type === 'hill_blocks') {
         bodyHTML = buildHillBlocks(step.blocks, step.n, step.mode);
+    } else if (step.type === 'vigenere_recta') {
+        bodyHTML = buildVigenereRecta();
     } else if (step.type === 'playfair_matrix') {
         bodyHTML = buildPlayfairMatrix(step.matrix, step.key);
     } else if (step.type === 'playfair_pairs') {
@@ -151,7 +178,7 @@ function buildStepHTML(step, idx) {
 
     return `
         <div class="step-card-header">${icon} Langkah ${idx + 1}: ${step.title}</div>
-        <div class="step-card-body">${bodyHTML}</div>
+        <div class="step-card-body ${step.type === 'playfair_matrix' ? 'matrix-card-body' : ''}">${bodyHTML}</div>
     `;
 }
 
@@ -181,7 +208,7 @@ function buildCharTable(charSteps, headers) {
 function buildVigenereTable(charSteps) {
     return `
         <div style="overflow-x:auto">
-        <table class="process-table">
+        <table class="process-table vigenere-process-table">
             <thead><tr>
                 <th>Karakter</th>
                 <th>Key</th>
@@ -191,7 +218,8 @@ function buildVigenereTable(charSteps) {
                 <th>Hasil</th>
             </tr></thead>
             <tbody>
-                ${charSteps.map(s => `<tr>
+                ${charSteps.map((s, i) => `
+                <tr onmouseover="highlightRecta(${s.p_val}, ${s.k_val})" onmouseout="clearRecta()">
                     <td class="cell-char">${s.original}</td>
                     <td class="cell-key">${s.key_char}</td>
                     <td>${s.p_val}</td>
@@ -203,6 +231,48 @@ function buildVigenereTable(charSteps) {
         </table>
         </div>
     `;
+}
+
+function buildVigenereRecta() {
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    let html = `
+        <div class="recta-container">
+        <table class="recta-table" id="vigenereRecta">
+            <thead>
+                <tr>
+                    <th>-</th>
+                    ${alphabet.map(c => `<th>${c}</th>`).join('')}
+                </tr>
+            </thead>
+            <tbody>
+    `;
+    for (let r = 0; r < 26; r++) {
+        html += `<tr><td>${alphabet[r]}</td>`;
+        for (let c = 0; c < 26; c++) {
+            const char = alphabet[(r + c) % 26];
+            html += `<td id="recta_${r}_${c}">${char}</td>`;
+        }
+        html += '</tr>';
+    }
+    html += '</tbody></table></div>';
+    return html;
+}
+
+function highlightRecta(p, k) {
+    clearRecta();
+    if (p === '-' || k === '-') return;
+    const table = document.getElementById('vigenereRecta');
+    if (!table) return;
+    
+    // Highlight active cell
+    const cell = document.getElementById(`recta_${k}_${p}`);
+    if (cell) cell.classList.add('highlight-active');
+    
+    // Highlight row and col? Maybe too busy. Let's just highlight the cell first.
+}
+
+function clearRecta() {
+    document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
 }
 
 function buildMatrixHTML(matrix, label) {
@@ -222,8 +292,19 @@ function buildMatrixHTMLInner(matrix, label) {
 function buildMatrixGrid(matrix) {
     const n = matrix.length;
     return `<div class="matrix" style="grid-template-columns: repeat(${n}, 42px)">
-        ${matrix.map(row => row.map(cell => `<div class="matrix-cell">${cell}</div>`).join('')).join('')}
+        ${matrix.map((row, r) => row.map((cell, c) => `
+            <div class="matrix-cell" onmouseover="highlightMatrixOp(this, ${r}, ${c})" onmouseout="clearMatrixOp(this)">${cell}</div>
+        `).join('')).join('')}
     </div>`;
+}
+
+function highlightMatrixOp(el, r, c) {
+    el.style.borderColor = 'var(--accent)';
+    el.style.color = 'var(--accent)';
+}
+function clearMatrixOp(el) {
+    el.style.borderColor = '';
+    el.style.color = '';
 }
 
 function buildHillBlocks(blocks, n, mode) {
@@ -275,8 +356,11 @@ function buildPlayfairMatrix(matrix, key) {
 
 function buildPlayfairPairs(pairs, matrix) {
     return `<div class="pair-steps">
-        ${pairs.map(p => `
-            <div class="pair-step">
+        ${pairs.map((p, i) => `
+            <div class="pair-step" 
+                 onmouseover="highlightPlayfair('${p.pair}', '${p.result}', ${JSON.stringify(p.pos_a)}, ${JSON.stringify(p.pos_b)})" 
+                 onmouseout="clearPlayfair()">
+                <div class="pair-step-num">${i+1}</div>
                 <span class="pair-chars">${p.pair[0]} ${p.pair[1]}</span>
                 <span style="color:var(--text3);font-size:0.75rem">(${p.pos_a[0]},${p.pos_a[1]}) & (${p.pos_b[0]},${p.pos_b[1]})</span>
                 <span class="pair-rule">${p.rule}</span>
@@ -285,6 +369,45 @@ function buildPlayfairPairs(pairs, matrix) {
             </div>
         `).join('')}
     </div>`;
+}
+
+function highlightPlayfair(pair, result, posA, posB) {
+    clearPlayfair();
+    const cells = document.querySelectorAll('.playfair-cell');
+    if (!cells.length) return;
+
+    const [ra, ca] = posA;
+    const [rb, cb] = posB;
+
+    // Highlight initial pair
+    const idxA = ra * 5 + ca;
+    const idxB = rb * 5 + cb;
+    cells[idxA].classList.add('highlight-a');
+    cells[idxB].classList.add('highlight-b');
+
+    // Rule specific highlights
+    if (ra === rb) {
+        // Same row
+        for (let c = 0; c < 5; c++) cells[ra * 5 + c].classList.add('highlight-row');
+    } else if (ca === cb) {
+        // Same col
+        for (let r = 0; r < 5; r++) cells[r * 5 + ca].classList.add('highlight-col');
+    } else {
+        // Rectangle
+        const minR = Math.min(ra, rb), maxR = Math.max(ra, rb);
+        const minC = Math.min(ca, cb), maxC = Math.max(ca, cb);
+        for (let r = minR; r <= maxR; r++) {
+            for (let c = minC; c <= maxC; c++) {
+                cells[r * 5 + c].classList.add('highlight-rect');
+            }
+        }
+    }
+}
+
+function clearPlayfair() {
+    document.querySelectorAll('.playfair-cell').forEach(c => {
+        c.classList.remove('highlight-a', 'highlight-b', 'highlight-rect', 'highlight-row', 'highlight-col');
+    });
 }
 
 // Generic cipher form handler
@@ -311,10 +434,15 @@ async function submitCipher(endpoint, getPayload, resultEl, stepsEl, errorEl, bt
             errorEl.classList.add('show');
         } else {
             resultEl.innerHTML = `<span style="letter-spacing:0.1em">${data.result}</span>`;
+            resultEl.classList.add('new-result');
+            setTimeout(() => resultEl.classList.remove('new-result'), 600);
+            
+            // Clear current steps and start animated render
             renderSteps(data.steps, stepsEl);
         }
     } catch(e) {
-        errorEl.textContent = '⚠️ Terjadi kesalahan koneksi';
+        console.error(e);
+        errorEl.textContent = '⚠️ Terjadi kesalahan koneksi atau server';
         errorEl.classList.add('show');
     }
 

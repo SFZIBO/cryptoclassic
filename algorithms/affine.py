@@ -37,7 +37,7 @@ class AffineCipher:
                 enc_char = chr(c + ord('A')) if char.isupper() else chr(c + ord('a'))
                 char_steps.append({
                     'original': char,
-                    'x_val': x,
+                    'numeric': x,
                     'formula': f'({a}×{x} + {b}) mod 26 = ({a*x + b}) mod 26 = {c}',
                     'result': enc_char
                 })
@@ -45,7 +45,7 @@ class AffineCipher:
             else:
                 char_steps.append({
                     'original': char,
-                    'x_val': '-',
+                    'numeric': '-',
                     'formula': 'tidak diubah',
                     'result': char
                 })
@@ -87,7 +87,7 @@ class AffineCipher:
                 dec_char = chr(p + ord('A')) if char.isupper() else chr(p + ord('a'))
                 char_steps.append({
                     'original': char,
-                    'x_val': x,
+                    'numeric': x,
                     'formula': f'{a_inv}×({x} - {b} + 26) mod 26 = {a_inv}×{(x - b + 26) % 26} mod 26 = {p}',
                     'result': dec_char
                 })
@@ -95,7 +95,7 @@ class AffineCipher:
             else:
                 char_steps.append({
                     'original': char,
-                    'x_val': '-',
+                    'numeric': '-',
                     'formula': 'tidak diubah',
                     'result': char
                 })
